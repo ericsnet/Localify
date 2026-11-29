@@ -366,13 +366,14 @@ const lyricsCache=new Map();
 
 const LYRICS_STORAGE_KEY='localify.remoteLyrics.v1';
 async function readStoredLyrics(key){
- const db=await openFolderDB();
+ let db=null;
  try{
+  db=await openFolderDB();
   const cached=await new Promise((resolve,reject)=>{const req=db.transaction('lyrics').objectStore('lyrics').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});
   if(cached)return cached;
  }catch(e){console.warn('No se pudo leer la caché de letras:',e)}
- finally{db.close()}
- try{const store=JSON.parse(localStorage.getItem(LYRICS_STORAGE_KEY)||'{}');const legacy=store[key]||null;if(legacy)await storeRemoteLyrics(key,legacy);return legacy}catch{return null}
+ finally{db?.close()}
+ try{const store=JSON.parse(localStorage.getItem(LYRICS_STORAGE_KEY)||'{}');const legacy=store[key]||null;if(legacy)try{await storeRemoteLyrics(key,legacy)}catch{}return legacy}catch{return null}
 }
 async function storeRemoteLyrics(key,value){
  if(!value||(!value.lines?.length&&!value.plain))return false;
