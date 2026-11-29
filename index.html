@@ -365,17 +365,17 @@ let lyricsSearchController=null,lyricsLoadingTrack=null;
 const lyricsCache=new Map();
 
 const LYRICS_STORAGE_KEY='localify.remoteLyrics.v1';
-function readStoredLyrics(key){
- try{const store=JSON.parse(localStorage.getItem(LYRICS_STORAGE_KEY)||'{}');return store[key]||null}catch(e){console.warn('No se pudo leer la caché persistente de letras:',e);return null}
+async function readStoredLyrics(key){
+ const db=await openFolderDB();
+ try{return await new Promise((resolve,reject)=>{const req=db.transaction('lyrics').objectStore('lyrics').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}
+ catch(e){console.warn('No se pudo leer la caché de letras:',e);try{const store=JSON.parse(localStorage.getItem(LYRICS_STORAGE_KEY)||'{}');return store[key]||null}catch{return null}}
+ finally{db.close()}
 }
-function storeRemoteLyrics(key,value){
- if(!value||(!value.lines?.length&&!value.plain))return;
- try{
-  const store=JSON.parse(localStorage.getItem(LYRICS_STORAGE_KEY)||'{}');
-  store[key]={...value,savedAt:Date.now()};
-  const entries=Object.entries(store).sort((a,b)=>(b[1]?.savedAt||0)-(a[1]?.savedAt||0)).slice(0,150);
-  localStorage.setItem(LYRICS_STORAGE_KEY,JSON.stringify(Object.fromEntries(entries)));
- }catch(e){console.warn('No se pudieron guardar las letras en localStorage:',e)}
+async function storeRemoteLyrics(key,value){
+ if(!value||(!value.lines?.length&&!value.plain))return false;
+ const entry={...value,savedAt:Date.now()};const db=await openFolderDB();
+ try{await new Promise((resolve,reject)=>{const tx=db.transaction('lyrics','readwrite');tx.objectStore('lyrics').put(entry,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('No se pudieron guardar las letras'))});return true}
+ finally{db.close()}
 }
 
 const lyricsCacheKey=t=>[t.artist,t.title||base(t.name),t.album||'',Math.round(Number(t.duration)||0)].map(v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()).join('|');
@@ -432,13 +432,13 @@ async function worker(){while(next<durationPending.length){const t=durationPendi
 await Promise.all(Array.from({length:Math.min(4,durationPending.length)},()=>worker()));
 let metaNext=0;async function metaWorker(){while(metaNext<pending.length){const t=pending[metaNext++];try{const meta=await readId3Lyrics(t.file);t.cover=meta.cover||'';t.embeddedLyrics=meta.plain||'';t.embeddedSynced=meta.synced||[];if(meta.title)t.title=meta.title;if(meta.artist)t.artist=meta.artist;if(meta.album)t.album=meta.album;if(meta.duration)t.duration=meta.duration;if(S.current===t.id&&(meta.title||meta.artist)){if(lyricsLoadingTrack===t){lyricsSearchController?.abort();t.lyricsLoading=false;lyricsLoadingTrack=null}t.lyricsLoaded=false;t.lyricsDisplay=null;loadLyrics(t)}}catch(e){console.warn('No se pudieron leer los metadatos de '+t.name,e)}}}
 await Promise.all(Array.from({length:Math.min(3,pending.length)},()=>metaWorker()));
-render();restorePlaybackState();$('#status').textContent=added.length+' canción(es) añadida(s)'
+render();restorePlaybackState();void prefetchLyricsForTracks(added);$('#status').textContent=added.length+' canción(es) añadida(s)'
 })();
 }
 }else if(!S.tracks.length)alert('No se encontraron archivos de audio. Prueba con MP3, WAV, FLAC, OGG o M4A.');
 }
 const FOLDER_DB='localify-folder-db',FOLDER_STORE='settings',FOLDER_KEY='music-folder',LAST_FOLDER_NAME_KEY='localify-last-folder-name';
-function openFolderDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(FOLDER_DB,2);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(FOLDER_STORE))req.result.createObjectStore(FOLDER_STORE);if(!req.result.objectStoreNames.contains('files'))req.result.createObjectStore('files')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function openFolderDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(FOLDER_DB,3);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(FOLDER_STORE))req.result.createObjectStore(FOLDER_STORE);if(!req.result.objectStoreNames.contains('files'))req.result.createObjectStore('files');if(!req.result.objectStoreNames.contains('lyrics'))req.result.createObjectStore('lyrics')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function saveFolderHandle(handle){
  const db=await openFolderDB();
  try{
@@ -709,7 +709,7 @@ function setLyricsSource(name,state='searching'){
  el.innerHTML='<span class="source-dot" aria-hidden="true"></span><span class="source-state">'+esc(labels[state]||labels.searching)+'</span><strong>'+esc(name)+'</strong>';
 }
 function clearLyricsSource(){const el=$('#lyrics-source');if(el){el.hidden=true;el.textContent='';}}
-async function fetchSyncedLyrics(t,signal){
+async function fetchSyncedLyrics(t,signal,quiet=false){
  const title=String(t.title||base(t.name)||'').replace(/\.[^.]+$/,'').trim();
  const artist=String(t.artist&&t.artist!=='Artista desconocido'?t.artist:'').trim();
  const album=String(t.album||'').trim();
@@ -728,7 +728,7 @@ async function fetchSyncedLyrics(t,signal){
   return 2*[...A].filter(w=>B.has(w)).length/(A.size+B.size);
  };
  // Primera fuente externa: lrc.red. Prioriza letras sincronizadas LRC/TTML.
- setLyricsSource('lrc.red');
+ if(!quiet)setLyricsSource('lrc.red');
  try{
   const query=[title,artist].filter(Boolean).join(' ').trim();
   if(query){
@@ -762,7 +762,7 @@ async function fetchSyncedLyrics(t,signal){
   }
  }catch(e){if(signal?.aborted)throw e;console.warn('lrc.red no disponible (posible error de red/CORS):',e)}
 
- setLyricsSource('LRCLIB');
+ if(!quiet)setLyricsSource('LRCLIB');
  const request=async(url)=>{
   const res=await fetch(url,{headers:{Accept:'application/json'},signal});
   if(res.status===404)return null;
@@ -844,7 +844,7 @@ async function fetchSyncedLyrics(t,signal){
 
  // Tercer fallback: lyrics.ovh devuelve letras en texto plano (sin sincronización).
  // Es útil cuando no existe un LRC/TTML para la canción.
- setLyricsSource('lyrics.ovh');
+ if(!quiet)setLyricsSource('lyrics.ovh');
  try{
   if(artist&&title){
    const url='https://api.lyrics.ovh/v1/'+encodeURIComponent(artist)+'/'+encodeURIComponent(title);
@@ -858,6 +858,15 @@ async function fetchSyncedLyrics(t,signal){
  }catch(e){if(signal?.aborted)throw e;console.warn('lyrics.ovh no disponible:',e)}
  // Si ningún proveedor ofreció sincronización, recuperar la primera letra de texto plano encontrada.
  return plainFallback||null;
+}
+async function prefetchLyricsForTracks(tracks){
+ const candidates=tracks.filter(t=>!t.lrc?.trim()&&!t.embeddedLyrics?.trim()&&!t.embeddedSynced?.length);
+ if(!candidates.length)return;
+ let next=0,done=0,saved=0,failed=0;const controller=new AbortController();
+ $('#status').textContent='Preparando letras sin conexión…';
+ async function worker(){while(next<candidates.length){const t=candidates[next++];try{const key=lyricsCacheKey(t);let cached=await readStoredLyrics(key);if(!cached){const result=await fetchSyncedLyrics(t,controller.signal,true);if(result){await storeRemoteLyrics(key,result);saved++}}}catch(error){failed++;console.warn('No se pudieron descargar las letras de '+t.title+':',error)}finally{done++;$('#status').textContent='Guardando letras para uso sin conexión · '+done+'/'+candidates.length}}}
+ await Promise.all(Array.from({length:Math.min(3,candidates.length)},()=>worker()));
+ $('#status').textContent=saved+' letras nuevas guardadas para uso sin conexión'+(failed?' · '+failed+' errores':'')+'.';
 }
 function artistQueriesForSearch(artist,variants){
  return [...new Set([artist,...variants].filter(Boolean))];
@@ -882,7 +891,7 @@ async function loadLyrics(t){
   $('#lyrics-lines').innerHTML='<p class="muted">Buscando letras…</p>';
   if(!t){$('#lyrics-lines').innerHTML='<p class="muted">Selecciona una canción.</p>';finish(false);return}
   const cacheKey=lyricsCacheKey(t);
-  const storedRemote=readStoredLyrics(cacheKey);
+  const storedRemote=await readStoredLyrics(cacheKey);
   const memoryRemote=lyricsCache.get(cacheKey)||null;
   let lines=[],plain='',remote=null;
   // La búsqueda actual siempre tiene prioridad; la caché solo sirve como respaldo.
@@ -890,7 +899,7 @@ async function loadLyrics(t){
    $('#lyrics-lines').innerHTML='<p class=\"muted\">Buscando letras en fuentes externas…</p>';
    remote=await fetchSyncedLyrics(t,signal);
    if(signal.aborted||S.current!==t.id){finish(false);return;}   lyricsCache.set(cacheKey,remote||null);
-   if(remote)storeRemoteLyrics(cacheKey,remote);
+   if(remote)await storeRemoteLyrics(cacheKey,remote);
    if(!remote)remote=storedRemote||memoryRemote||null;
    if(remote?.lines?.length){
     lines=remote.lines;t.remoteLyrics=lines;t.remoteLyricsSource=remote.kind;t.remoteLyricsUrl=remote.url||'';
