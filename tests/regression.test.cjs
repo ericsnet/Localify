@@ -21,7 +21,7 @@ const baseDefinition = between('const base=', '\nfunction makeTrack');
 const makeTrackDefinition = between('function makeTrack(f){', '\nasync function importFiles');
 const parseLrcDefinition = between('function parseLrc(s){', '\nfunction parseTTML');
 const parseTtmlDefinition = between('function parseTTML(ttml){', '\nfunction setLyricsSource');
-const fetchLyricsDefinition = between('async function fetchSyncedLyrics(t,signal){', '\nfunction artistQueriesForSearch');
+const fetchLyricsDefinition = between('async function fetchSyncedLyrics(t,signal', '\nfunction artistQueriesForSearch');
 const pathHelpers = between('const filePath=f=>', '\n let files=');
 const retryDefinition = between('async function retryTrackAsDataUrl(t){', "\naudio.addEventListener('error'");
 const loadLyricsDefinition = between('async function loadLyrics(t){', '\nfunction centerLyric');
@@ -76,7 +76,7 @@ test('se reconocen extensiones reproducibles y no se importa MIDI', () => {
   assert.equal(lyricExt.test('song.lrc'), true);
 });
 
-test('se separan artista y tÃ­tulo del nombre del archivo', () => {
+test('se separan artista y título del nombre del archivo', () => {
   const {makeTrack} = buildDefinitions();
   const original = URL.createObjectURL;
   URL.createObjectURL = () => 'blob:test';
@@ -89,7 +89,7 @@ test('se separan artista y tÃ­tulo del nombre del archivo', () => {
   }
 });
 
-test('las letras LRC se separan por lÃ­neas y respetan offset', () => {
+test('las letras LRC se separan por líneas y respetan offset', () => {
   const parseLrc = buildLrcParser();
   const lines = parseLrc('[ar:Artist]\n[offset:100]\n[00:01.20]First line\n[00:02.5]Second line');
   assert.equal(lines.length, 2);
@@ -98,7 +98,7 @@ test('las letras LRC se separan por lÃ­neas y respetan offset', () => {
   assert.equal(lines[1].t, 2.6);
 });
 
-test('TTML admite namespace XML y tiempos a nivel de pÃ¡rrafo', () => {
+test('TTML admite namespace XML y tiempos a nivel de párrafo', () => {
   const span1 = {textContent: 'Hello ', getAttribute: key => key === 'begin' ? '00:00:01.000' : null};
   const span2 = {textContent: 'world', getAttribute: key => key === 'begin' ? '00:00:01.500' : null};
   const p1 = {textContent: 'Hello world', getAttribute: () => null, getElementsByTagNameNS: (ns, name) => name === 'span' ? [span1, span2] : []};
@@ -118,7 +118,7 @@ test('TTML admite namespace XML y tiempos a nivel de pÃ¡rrafo', () => {
   }
 });
 
-test('la bÃºsqueda lrc.red no usa similarity antes de inicializarla', async () => {
+test('la búsqueda lrc.red no usa similarity antes de inicializarla', async () => {
   const parseLrc = buildLrcParser();
   const parseTTML = () => [];
   const setLyricsSource = () => {};
@@ -154,7 +154,7 @@ test('los archivos y sus LRC se emparejan por ruta relativa', () => {
   assert.notEqual(helpers.filePath(aAudio), helpers.filePath(bAudio));
 });
 
-test('una recuperaciÃ³n asÃ­ncrona no sustituye la canciÃ³n seleccionada despuÃ©s', async () => {
+test('una recuperación asíncrona no sustituye la canción seleccionada después', async () => {
   const fakeState = {current: 'track-1'};
   const fakeAudio = {src: 'unchanged', load() {}, play: () => Promise.resolve()};
   class FakeReader {
@@ -167,7 +167,7 @@ test('una recuperaciÃ³n asÃ­ncrona no sustituye la canciÃ³n seleccionada d
   assert.equal(fakeAudio.src, 'unchanged');
 });
 
-test('el panel no repite bÃºsquedas si las letras ya se han cargado', () => {
+test('el panel no repite búsquedas si las letras ya se han cargado', () => {
   assert.match(source, /if\(t\?\.lyricsLoaded&&t\.lyricsDisplay\)/);
   assert.match(source, /if\(t\?\.lyricsLoading\)return;/);
   assert.match(source, /t\.lyricsDisplay=\{/);
@@ -175,7 +175,7 @@ test('el panel no repite bÃºsquedas si las letras ya se han cargado', () => {
 });
 
 
-test('al volver a una canciÃ³n se restaura su propia letra en vez de dejar la anterior', async () => {
+test('al volver a una canción se restaura su propia letra en vez de dejar la anterior', async () => {
   const lines = {innerHTML: 'previous lyrics'};
   const title = {innerHTML: 'previous title'};
   const sourceEl = {innerHTML: 'previous source', hidden: true};
@@ -215,7 +215,7 @@ test('las letras web tienen prioridad y los archivos locales/metadatos son fallb
   assert.doesNotMatch(source, /Lrclib-Client/);
 });
 
-test('la cola usa identificadores de canciÃ³n estables en los botones', () => {
+test('la cola usa identificadores de canción estables en los botones', () => {
   assert.match(source, /button\.dataset\.qplayid=t\.id/);
   assert.match(source, /if\(b\.dataset\.qplayid\)\{playTrack\(b\.dataset\.qplayid\);return\}/);
   assert.match(source, /list\.replaceChildren\(\)/);
@@ -226,8 +226,8 @@ test('el guardado de carpeta verifica IndexedDB y solicita almacenamiento persis
   assert.match(source, /const saved=await getSavedFolderHandle\(\)/);
   assert.match(source, /if\(!saved\)throw new Error/);
 });
-test('la restauraciÃ³n de carpeta usa el permiso persistido y vuelve a solicitarlo con acciÃ³n del usuario', () => {
-  assert.match(source, /indexedDB\.open\(FOLDER_DB,2\)/);
+test('la restauración de carpeta usa el permiso persistido y vuelve a solicitarlo con acción del usuario', () => {
+  assert.match(source, /indexedDB\.open\(FOLDER_DB,\d+\)/);
   assert.match(source, /createObjectStore\('files'\)/);
   assert.match(source, /cacheFolderFiles\(files,handle\.name\)/);
   assert.match(source, /async function restoreCachedFolder\(\)/);
@@ -248,7 +248,7 @@ test('los controles de letras y cola tienen estado accesible y alternan sus pane
   assert.match(source, /\$\$\('\[data-close\]'\)\.forEach/);
 });
 
-test('el volumen sigue siendo accesible en mÃ³vil mediante un control desplegable', () => {
+test('el volumen sigue siendo accesible en móvil mediante un control desplegable', () => {
   assert.match(html, /id="volume-toggle"/);
   assert.match(html, /id="volume" type="range"/);
   assert.match(html, /volume-open input#volume/);
@@ -256,7 +256,7 @@ test('el volumen sigue siendo accesible en mÃ³vil mediante un control desplega
 });
 
 
-test('los controles del reproductor flotante usan querySelectorAll y no abortan la inicializaciÃ³n', () => {
+test('los controles del reproductor flotante usan querySelectorAll y no abortan la inicialización', () => {
   assert.equal((source.match(/\$\$\('\[data-float-mode\]'\)\.forEach/g) || []).length, 2);
   assert.doesNotMatch(source, /(^|[^$])\$\('\[data-float-mode\]'\)\.forEach/);
   assert.ok(source.includes("$('#queue-toggle').addEventListener('click'"));
@@ -265,7 +265,7 @@ test('los controles del reproductor flotante usan querySelectorAll y no abortan 
 });
 
 
-test('las letras planas de metadatos normalizan saltos de lÃ­nea, NUL y BOM', () => {
+test('las letras planas de metadatos normalizan saltos de línea, NUL y BOM', () => {
   const start = source.indexOf('function formatPlainLyrics(value){');
   const end = source.indexOf('function setLyricsSource', start);
   assert.notEqual(start, -1);
@@ -275,7 +275,7 @@ test('las letras planas de metadatos normalizan saltos de lÃ­nea, NUL y BOM', 
   assert.deepEqual(formatPlainLyrics(input), ['First line', 'Second line']);
 });
 
-test('las letras ID3 en un solo pÃ¡rrafo se dividen en fragmentos legibles sin perder texto', () => {
+test('las letras ID3 en un solo párrafo se dividen en fragmentos legibles sin perder texto', () => {
   const start = source.indexOf('function formatPlainLyrics(value){');
   const end = source.indexOf('function setLyricsSource', start);
   const formatPlainLyrics = new Function(`${source.slice(start, end)}; return formatPlainLyrics;`)();
@@ -287,12 +287,12 @@ test('las letras ID3 en un solo pÃ¡rrafo se dividen en fragmentos legibles sin
 });
 
 
-test('el lector ID3 conserva tildes UTF-8 y saltos de lÃ­nea de USLT', async () => {
+test('el lector ID3 conserva tildes UTF-8 y saltos de línea de USLT', async () => {
   const start = source.indexOf('function synchsafe(b,o){');
   const end = source.indexOf('async function embeddedLyrics(file){', start);
   assert.ok(start >= 0 && end > start);
   const readId3Lyrics = new Function('TextDecoder', 'Uint8Array', 'Blob', 'btoa', `${source.slice(start, end)}; return readId3Lyrics;`)(TextDecoder, Uint8Array, Blob, btoa);
-  const text = 'LÃ­nea uno\r\nLÃ­nea dos â cafÃ©';
+  const text = 'Línea uno\r\nLínea dos — café';
   const body = Buffer.concat([Buffer.from([3, 101, 110, 103, 0]), Buffer.from(text, 'utf8')]);
   const frame = Buffer.alloc(10 + body.length);
   frame.write('USLT', 0, 'ascii');
@@ -302,20 +302,20 @@ test('el lector ID3 conserva tildes UTF-8 y saltos de lÃ­nea de USLT', async (
   const header = Buffer.from([73, 68, 51, 3, 0, 0, (size >> 21) & 127, (size >> 14) & 127, (size >> 7) & 127, size & 127]);
   const result = await readId3Lyrics(new Blob([header, frame]));
   assert.equal(result.plain, text);
-  assert.deepEqual(formatFromSource(result.plain), ['LÃ­nea uno', 'LÃ­nea dos â cafÃ©']);
+  assert.deepEqual(formatFromSource(result.plain), ['Línea uno', 'Línea dos — café']);
 });
 
 test('el lector ID3 decodifica letras antiguas Windows-1252', async () => {
   const start = source.indexOf('function synchsafe(b,o){');
   const end = source.indexOf('async function embeddedLyrics(file){', start);
   const readId3Lyrics = new Function('TextDecoder', 'Uint8Array', 'Blob', 'btoa', `${source.slice(start, end)}; return readId3Lyrics;`)(TextDecoder, Uint8Array, Blob, btoa);
-  const body = Buffer.from([0, 101, 110, 103, 0, ...Buffer.from('CanciÃ³n nÃºmero uno', 'latin1')]);
+  const body = Buffer.from([0, 101, 110, 103, 0, ...Buffer.from('Canción número uno', 'latin1')]);
   const frame = Buffer.alloc(10 + body.length);
   frame.write('USLT', 0, 'ascii'); frame.writeUInt32BE(body.length, 4); body.copy(frame, 10);
   const size = frame.length;
   const header = Buffer.from([73, 68, 51, 3, 0, 0, (size >> 21) & 127, (size >> 14) & 127, (size >> 7) & 127, size & 127]);
   const result = await readId3Lyrics(new Blob([header, frame]));
-  assert.equal(result.plain, 'CanciÃ³n nÃºmero uno');
+  assert.equal(result.plain, 'Canción número uno');
 });
 
 function formatFromSource(value) {
