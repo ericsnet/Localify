@@ -338,14 +338,159 @@ body{background:#080808;color:#f1f1f1;letter-spacing:-.01em}
   .player .control,#play,.float-launch,.heart,.top .btn,.nav button,#lyrics-toggle,#queue-toggle,#volume-toggle,#float-toggle{min-width:44px;min-height:44px}
   .search,#seek{min-height:44px}
 }
+</style>
+<style id="polish">
+/* Pulido: rejilla de 4px, iconos de una sola familia y movimiento con propósito. */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1)}
+
+/* Iconos */
+.icon{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.icon--sm{width:16px;height:16px}
+.icon--lg{width:22px;height:22px}
+.brand b .icon{width:17px;height:17px;stroke-width:1.8}
+#sidebar-toggle .icon{width:16px;height:16px;transition:transform .2s var(--ease-out)}
+.layout.sidebar-collapsed #sidebar-toggle .icon{transform:rotate(180deg)}
+#sidebar-toggle:before,.layout.sidebar-collapsed .nav button:before{content:none!important}
+.nav .icon{color:#8a8a8a;transition:color .16s var(--ease-out)}
+.nav button:hover .icon,.nav button.active .icon{color:#fff}
+.cover.no-cover::before{content:'';width:52%;height:52%;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l12-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='18' cy='16' r='3'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Espaciado en rejilla de 4px */
+.side{padding:32px 20px 24px}
+.brand{padding:0 8px 48px}
+.nav{gap:4px}
+.nav button{display:flex;align-items:center;gap:10px;padding:12px;border-radius:8px;transition:background-color .16s var(--ease-out),color .16s var(--ease-out)}
+.top{height:80px;padding:0 clamp(20px,4vw,56px)}
+.search{border-radius:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;white-space:nowrap;transition:background-color .16s var(--ease-out),transform .12s var(--ease-out)}
+.btn:hover{transform:none}
+.btn:active{transform:scale(.985)}
+.page{padding:clamp(24px,4vw,56px)}
+.hero{padding:clamp(24px,4vw,48px);border-radius:12px}
+h1{font-weight:600;letter-spacing:-3px;margin:24px 0 16px}
+h2,.import h2{font-weight:600}
+h3,.feature h3{font-weight:500}
+.brand{font-weight:700}
+.tracks .title,.now strong{font-weight:600}
+.desc{line-height:1.8}
+.import{margin:24px 0 40px;padding:20px;border-radius:10px}
+.import .symbol{display:grid;place-items:center}
+.section-head{margin:40px 0 20px}
+.tracks td{padding:12px}
+.features{gap:32px;margin-top:40px;padding-top:24px}
+.feature{grid-template-columns:20px 1fr;column-gap:12px}
+.feature .accent{line-height:1.4}
+.foot{padding:16px clamp(20px,4vw,56px)}
+.player{height:96px;padding:0 24px}
+.controls{gap:16px}
+.full{display:flex;align-items:center;justify-content:center;gap:8px}
+
+/* Controles del reproductor */
+.control{display:inline-grid;place-items:center;min-width:36px;min-height:36px;transition:color .15s var(--ease-out)}
+#play{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;transition:background-color .16s var(--ease-out),transform .12s var(--ease-out)}
+#play:active{transform:scale(.94)}
+#play .icon{width:16px;height:16px}
+.heart{display:inline-grid;place-items:center;min-width:36px;min-height:36px;transition:color .16s var(--ease-out),transform .12s var(--ease-out)}
+.heart:active{transform:scale(.92)}
+.heart .icon{width:19px;height:19px}
+#repeat{position:relative}
+.repeat-one{position:absolute;right:2px;bottom:2px;font:9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:currentColor}
+.mini{display:inline-grid;place-items:center;min-width:32px;min-height:32px;transition:color .15s var(--ease-out)}
+.mini .icon{width:15px;height:15px}
+.float-controls button{display:grid;place-items:center;transition:background-color .16s var(--ease-out),color .16s var(--ease-out)}
+.tracks tbody tr{transition:background-color .15s var(--ease-out)}
+.now,.track,.float-track{gap:12px}
+.cover{border-radius:6px}
+#sidebar-toggle,.local-note,.full{border-radius:8px}
+.drawer{border-radius:12px}
+.tracks th{padding:0 12px 12px}
+
+/* Letras */
+.lyric{transition:color .2s var(--ease-out)}
+.lyric.active{font-weight:600}
+.lyric.active .lyric-word.active-word{text-shadow:none;font-weight:600;color:#fff}
+
+/* Movimiento: el vinilo y la onda solo se mueven cuando hay reproducción */
+.disc{animation-duration:24s;animation-play-state:paused}
+body.is-playing .disc{animation-play-state:running}
+.wave i{animation-play-state:paused;opacity:.4;transition:opacity .3s var(--ease-out)}
+.wave i:nth-child(2n){animation-delay:.12s}
+.wave i:nth-child(3n){animation-delay:.24s}
+body.is-playing .wave i{animation-play-state:running;opacity:1}
+@keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.drawer:not([hidden]),#floating-player:not([hidden]){animation:panel-in .18s var(--ease-out)}
+
+/* Móvil: la etiqueta del nav sigue el diseño de barra superior */
+@media(min-width:641px) and (max-width:800px){.nav button .nav-label{display:none}}
+@media(max-width:800px){.nav button:before{content:none!important}.layout.sidebar-collapsed .nav button:before{content:none!important}}
+@media(max-width:640px){.nav button .nav-label{display:inline}}
+@media(max-width:480px){.top .btn:after{content:none!important}.top .btn .btn-label{display:none}}
+
+/* Restaurar las medidas móviles que el pulido de escritorio no debe pisar */
+@media(max-width:800px){
+ .side{padding:18px 7px 24px}
+ .nav button{justify-content:center;padding:12px 7px}
+ .top{height:70px;padding:0 12px}
+ .page{padding:14px}
+ .hero{padding:22px}
+ .import{padding:14px;margin:16px 0 26px;flex-wrap:wrap}
+ .import .btn{margin-left:0;width:100%}
+ .section-head{margin:26px 0 14px}
+ .tracks td,.tracks th{padding:9px 5px}
+ .features{gap:8px;margin-top:24px}
+ .foot{padding:13px 12px}
+ .player{height:140px;padding:7px 12px}
+ .player .control,.heart{min-width:44px;min-height:44px}
+ #sidebar-toggle{display:none}
+}
+@media(max-width:640px){
+ .side{padding:10px 12px 8px}
+ .nav button{justify-content:center;padding:10px 5px}
+ .top{height:auto;min-height:64px;padding:10px 12px}
+ .page{padding:14px 12px 20px}
+ .hero{padding:22px 18px}
+ .tracks td,.tracks th{padding:9px 5px}
+ .player{height:122px;padding:7px 10px max(7px, env(safe-area-inset-bottom))}
+ .controls{gap:clamp(14px,6vw,26px)}
+ .now{gap:8px}
+ .controls .control{min-width:36px;min-height:34px}
+ .right .control{min-width:40px;min-height:42px}
+ .heart{min-width:36px;min-height:40px}
+ h1{letter-spacing:-2.5px}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .disc,.wave i{animation:none!important}
+ .wave i{opacity:1}
+ .drawer:not([hidden]),#floating-player:not([hidden]){animation:none}
+ .btn,.control,#play,.heart,.nav button,.tracks tbody tr,#sidebar-toggle .icon{transition-duration:.01ms}
+}
 </style></head><body>
-<div class="layout"><aside class="side"><div class="brand"><b>♫</b><span class="brand-name">localify</span><button id="sidebar-toggle" type="button" title="Contraer o expandir barra lateral" aria-label="Contraer o expandir barra lateral">‹</button></div><p class="eyebrow">Tu espacio</p><nav class="nav"><button class="active" data-view="home">⌂　Inicio</button><button data-view="library">▤　Tu biblioteca</button><button data-view="favorites">♡　Favoritos</button></nav><div class="bottom"><div class="local-note">Tu música se queda aquí.<br>Sin cuenta. Sin streaming.</div><button class="full" id="side-import">＋ Añadir música</button></div></aside>
-<main class="main"><header class="top"><input class="search" id="search" type="search" placeholder="⌕  ¿Qué quieres escuchar?"><button class="btn" id="import-top">＋ Importar música</button></header><div class="page"><section class="hero"><div><p class="eyebrow accent">Tu música. Tus reglas.</p><h1>Todo lo que<br>te mueve<span class="accent">.</span></h1><p class="desc">Tu colección musical, organizada en un solo lugar. Sin algoritmos, sin suscripciones: solo tú y tu música.</p><button class="btn" id="hero-import">＋ Importar una carpeta</button><p class="muted small">Los archivos no se suben a internet.</p></div><div class="hero-art"><div class="disc"><div class="label">♫</div></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></section>
-<section class="import" id="welcome"><span class="symbol">♫</span><div><h2>Empieza por tu biblioteca</h2><p>Importa tu carpeta. Localify buscará letras en los metadatos de tus canciones y también aceptará archivos <b>.lrc</b> externos.</p></div><button class="btn" id="choose">Elegir carpeta</button></section>
-<section id="library-section" class="hide"><div class="section-head"><div><p class="eyebrow">Tu colección</p><h2 id="list-title">Tu biblioteca musical</h2></div><span class="muted small" id="count">0 canciones</span></div><table class="tracks"><thead><tr><th>#</th><th>Título</th><th>Carpeta</th><th>◷</th><th></th></tr></thead><tbody id="tracks"></tbody></table></section>
-<section class="features" id="features"><article class="feature"><span class="accent">♫</span><h3>Letras integradas</h3><p>Lee letras incrustadas en los metadatos compatibles, además de archivos .lrc externos.</p></article><article class="feature"><span class="accent">↝</span><h3>Tu forma de escuchar</h3><p>Cola editable, reproducción aleatoria, repetición y favoritos.</p></article><article class="feature"><span class="accent">▥</span><h3>Visualizador</h3><p>Una animación de onda acompaña tu sesión de música.</p></article></section></div><footer class="foot"><span>Localify · tu biblioteca, en local</span><span id="status">Esperando tu música</span></footer></main></div>
-<footer class="player"><div class="now"><div class="cover" id="now-cover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm12-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg></div><div><strong id="now-title">Elige una canción</strong><span id="now-artist">Tu música te espera</span></div><button id="fav-current" class="heart" title="Favorito">♡</button></div><div class="center"><div class="controls"><button class="control" id="shuffle" title="Aleatorio">⤨</button><button class="control transport-skip" id="prev" title="Anterior" aria-label="Canción anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 6 9 12l10 6V6Z"/></svg></button><button id="play">▶</button><button class="control transport-skip" id="next" title="Siguiente" aria-label="Canción siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 6l10 6-10 6V6Z"/></svg></button><button class="control" id="repeat" title="Repetir">↻</button></div><div class="timeline"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="duration">0:00</span></div></div><div class="right"><button class="control" id="lyrics-toggle" title="Letras" aria-label="Mostrar letras" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button><button class="float-launch" id="float-toggle" type="button" title="Abrir reproductor flotante" aria-label="Abrir reproductor flotante" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M11 14h7v4h-7zM7 8h10"/></svg></button><button class="control" id="queue-toggle" title="Cola" aria-label="Mostrar cola" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button class="control volume-toggle" id="volume-toggle" type="button" title="Volumen" aria-label="Mostrar control de volumen" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg></button><input id="volume" type="range" min="0" max="1" step=".01" value=".8" aria-label="Volumen"></div></footer>
-<section class="drawer" id="queue-drawer" hidden><div class="drawer-head"><div><p class="eyebrow">A continuación</p><h2>Tu cola</h2></div><button data-close="queue-drawer">×</button></div><div id="queue-list"></div></section><section class="drawer" id="lyrics-drawer" hidden><div class="drawer-head lyrics-head"><div class="lyrics-heading"><h2>Letras</h2><p class="muted small" id="lyrics-track">Selecciona una canción</p></div><div class="lyrics-transport-top" role="group" aria-label="Controles de reproducción"><button id="lyrics-prev" type="button" aria-label="Canción anterior" title="Anterior">|◀</button><button id="lyrics-play" type="button" aria-label="Reproducir" title="Reproducir">▶</button><button id="lyrics-next" type="button" aria-label="Canción siguiente" title="Siguiente">▶|</button></div><button class="lyrics-close" data-close="lyrics-drawer" type="button" aria-label="Cerrar letras" title="Cerrar">×</button></div><div id="lyrics-source" class="lyrics-source" hidden aria-live="polite"></div><div class="lyrics" id="lyrics-lines"><p class="muted">Importa un archivo .lrc para mostrar letras sincronizadas.</p></div></section>
+<svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-library" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S4.5 16 3.1 11.6A4.9 4.9 0 0 1 12 7.4a4.9 4.9 0 0 1 8.9 4.2C19.5 16 12 20.5 12 20.5z"/></symbol>
+<symbol id="i-heart-filled" viewBox="0 0 24 24"><path d="M12 20.5S4.5 16 3.1 11.6A4.9 4.9 0 0 1 12 7.4a4.9 4.9 0 0 1 8.9 4.2C19.5 16 12 20.5 12 20.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></symbol>
+<symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13L19 12z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM19 5v14L9 12z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5h-2v14h2zM5 5v14l10-7z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 14v-4M8 18V6M12 15V9M16 19V5M20 13v-2"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+</defs></svg>
+<div class="layout"><aside class="side"><div class="brand"><b><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></b><span class="brand-name">localify</span><button id="sidebar-toggle" type="button" title="Contraer o expandir barra lateral" aria-label="Contraer o expandir barra lateral"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button></div><p class="eyebrow">Tu espacio</p><nav class="nav"><button class="active" data-view="home"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span class="nav-label">Inicio</span></button><button data-view="library"><svg class="icon" aria-hidden="true"><use href="#i-library"/></svg><span class="nav-label">Tu biblioteca</span></button><button data-view="favorites"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span class="nav-label">Favoritos</span></button></nav><div class="bottom"><div class="local-note">Tu música se queda aquí.<br>Sin cuenta. Sin streaming.</div><button class="full" id="side-import"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="btn-label">Añadir música</span></button></div></aside>
+<main class="main"><header class="top"><input class="search" id="search" type="search" placeholder="Buscar en tu biblioteca"><button class="btn" id="import-top"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="btn-label">Importar música</span></button></header><div class="page"><section class="hero"><div><p class="eyebrow accent">Tu música. Tus reglas.</p><h1>Tu música<br>vive aquí<span class="accent">.</span></h1><p class="desc">Abre una carpeta y suena. Sin cuentas, sin algoritmos y sin subir tus archivos a ningún servidor.</p><button class="btn" id="hero-import"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span class="btn-label">Importar una carpeta</span></button><p class="muted small">Los archivos no se suben a internet.</p></div><div class="hero-art"><div class="disc"><div class="label"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></div></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></section>
+<section class="import" id="welcome"><span class="symbol"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-note"/></svg></span><div><h2>Empieza por tu biblioteca</h2><p>Importa tu carpeta. Localify buscará letras en los metadatos de tus canciones y también aceptará archivos <b>.lrc</b> externos.</p></div><button class="btn" id="choose"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span class="btn-label">Elegir carpeta</span></button></section>
+<section id="library-section" class="hide"><div class="section-head"><div><p class="eyebrow">Tu colección</p><h2 id="list-title">Tu biblioteca musical</h2></div><span class="muted small" id="count">0 canciones</span></div><table class="tracks"><thead><tr><th>#</th><th>Título</th><th>Carpeta</th><th>Duración</th><th></th></tr></thead><tbody id="tracks"></tbody></table></section>
+<section class="features" id="features"><article class="feature"><span class="accent"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-note"/></svg></span><h3>Letras integradas</h3><p>Lee letras incrustadas en los metadatos compatibles, además de archivos .lrc externos.</p></article><article class="feature"><span class="accent"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shuffle"/></svg></span><h3>Tu forma de escuchar</h3><p>Cola editable, reproducción aleatoria, repetición y favoritos.</p></article><article class="feature"><span class="accent"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wave"/></svg></span><h3>Reproduce lo que tengas</h3><p>MP3, FLAC, OGG, M4A y más, con conversión local cuando el navegador no reconoce el códec.</p></article></section></div><footer class="foot"><span>Localify · tu biblioteca, en local</span><span id="status">Esperando tu música</span></footer></main></div>
+<footer class="player"><div class="now"><div class="cover" id="now-cover"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm12-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg></div><div><strong id="now-title">Elige una canción</strong><span id="now-artist">Tu música te espera</span></div><button id="fav-current" class="heart" title="Favorito" aria-label="Marcar como favorito"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></button></div><div class="center"><div class="controls"><button class="control" id="shuffle" title="Aleatorio" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-shuffle"/></svg></button><button class="control transport-skip" id="prev" title="Anterior" aria-label="Canción anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 6 9 12l10 6V6Z"/></svg></button><button id="play" aria-label="Reproducir"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button><button class="control transport-skip" id="next" title="Siguiente" aria-label="Canción siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 6l10 6-10 6V6Z"/></svg></button><button class="control" id="repeat" title="Repetir"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg></button></div><div class="timeline"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="duration">0:00</span></div></div><div class="right"><button class="control" id="lyrics-toggle" title="Letras" aria-label="Mostrar letras" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg></button><button class="float-launch" id="float-toggle" type="button" title="Abrir reproductor flotante" aria-label="Abrir reproductor flotante" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M11 14h7v4h-7zM7 8h10"/></svg></button><button class="control" id="queue-toggle" title="Cola" aria-label="Mostrar cola" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button><button class="control volume-toggle" id="volume-toggle" type="button" title="Volumen" aria-label="Mostrar control de volumen" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg></button><input id="volume" type="range" min="0" max="1" step=".01" value=".8" aria-label="Volumen"></div></footer>
+<section class="drawer" id="queue-drawer" hidden><div class="drawer-head"><div><p class="eyebrow">A continuación</p><h2>Tu cola</h2></div><button data-close="queue-drawer">×</button></div><div id="queue-list"></div></section><section class="drawer" id="lyrics-drawer" hidden><div class="drawer-head lyrics-head"><div class="lyrics-heading"><h2>Letras</h2><p class="muted small" id="lyrics-track">Selecciona una canción</p></div><div class="lyrics-transport-top" role="group" aria-label="Controles de reproducción"><button id="lyrics-prev" type="button" aria-label="Canción anterior" title="Anterior"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><button id="lyrics-play" type="button" aria-label="Reproducir" title="Reproducir"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button><button id="lyrics-next" type="button" aria-label="Canción siguiente" title="Siguiente"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></div><button class="lyrics-close" data-close="lyrics-drawer" type="button" aria-label="Cerrar letras" title="Cerrar">×</button></div><div id="lyrics-source" class="lyrics-source" hidden aria-live="polite"></div><div class="lyrics" id="lyrics-lines"><p class="muted">Importa un archivo .lrc para mostrar letras sincronizadas.</p></div></section>
 <section id="floating-player" data-mode="controls" hidden aria-label="Reproductor flotante">
  <div class="float-head" id="float-drag"><strong>Localify · ventana flotante</strong><button id="float-close" type="button" aria-label="Cerrar ventana flotante" title="Cerrar">×</button></div>
  <div class="float-tabs" role="group" aria-label="Contenido de la ventana flotante">
@@ -355,13 +500,13 @@ body{background:#080808;color:#f1f1f1;letter-spacing:-.01em}
  </div>
  <div class="float-body">
   <div class="float-track"><div class="cover" id="float-cover"></div><div style="min-width:0"><strong id="float-title">Elige una canción</strong><span id="float-artist">Tu música te espera</span></div></div>
-  <div class="float-controls"><button id="float-prev" type="button" title="Anterior" aria-label="Canción anterior">|◀</button><button id="float-play" type="button" title="Reproducir o pausar" aria-label="Reproducir o pausar">▶</button><button id="float-next" type="button" title="Siguiente" aria-label="Canción siguiente">▶|</button></div>
+  <div class="float-controls"><button id="float-prev" type="button" title="Anterior" aria-label="Canción anterior"><svg class="icon" aria-hidden="true"><use href="#i-prev"/></svg></button><button id="float-play" type="button" title="Reproducir o pausar" aria-label="Reproducir o pausar"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg></button><button id="float-next" type="button" title="Siguiente" aria-label="Canción siguiente"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg></button></div>
   <div class="float-seek"><span id="float-elapsed">0:00</span><input id="float-seek" type="range" min="0" max="1000" value="0" aria-label="Posición de reproducción"><span id="float-duration">0:00</span></div>
   <div id="float-lyrics" aria-live="polite"><p class="muted">Las letras aparecerán aquí cuando estén disponibles.</p></div>
  </div>
 </section><input id="folder" type="file" webkitdirectory directory multiple hidden><input id="files" type="file" multiple accept="audio/*,.mp3,.flac,.ogg,.opus,.wav,.m4a,.aac,.wma,.aif,.aiff,.ape,.alac,.lrc" hidden><audio id="audio" preload="auto"></audio>
 <script>
-(()=>{'use strict';const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],audio=$('#audio');
+(()=>{'use strict';const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],audio=$('#audio');const ICON=(id,cls='icon')=>'<svg class="'+cls+'" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
 const S={tracks:[],queue:[],playOrder:[],index:0,current:null,shuffle:false,repeat:0,favs:new Set(),lyrics:[],lyricsSynced:false,lyricIndex:-1,view:'home',search:''};
 let lyricsSearchController=null,lyricsLoadingTrack=null;
 const lyricsCache=new Map();
@@ -475,18 +620,18 @@ async function chooseFolder(){if(typeof window.showDirectoryPicker==='function')
 }}
 function visible(){let a=S.tracks;if(S.view==='favorites')a=a.filter(t=>S.favs.has(t.id));if(S.search){let q=S.search.toLowerCase();a=a.filter(t=>(t.title+' '+t.artist+' '+t.folder).toLowerCase().includes(q))}return a}
 function coverContent(t){return t?.cover?'<img src="'+t.cover+'" alt="Portada de '+esc(t.title)+'" onerror="this.onerror=null;this.remove();this.parentElement.classList.add(\'no-cover\')">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3 3 3 0 0 1 3 3Zm12-2a3 3 0 1 1-3-3 3 3 0 0 1 3 3Z"/></svg>'}
-function render(){let list=visible();$('#count').textContent=list.length+' canciones';$('#list-title').textContent=S.view==='favorites'?'Tus favoritos':S.search?'Resultados de búsqueda':'Tu biblioteca musical';$('#tracks').innerHTML=list.length?list.map((t,i)=>'<tr data-track="'+t.id+'" class="'+(t.id===S.current?'playing':'')+'"><td>'+(t.id===S.current?'♫':i+1)+'</td><td><div class="track"><div class="cover">'+coverContent(t)+'</div><div><div class="title">'+esc(t.title)+'</div><div class="artist">'+esc(t.artist)+'</div></div></div></td><td>'+esc(t.folder)+'</td><td>'+time(t.duration)+'</td><td><button class="mini" data-fav="'+t.id+'">'+(S.favs.has(t.id)?'♥':'♡')+'</button></td></tr>').join(''):'<tr><td colspan="5" class="empty">No hay canciones para mostrar.</td></tr>';$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===S.view));updatePlayer();renderQueue()}
+function render(){let list=visible();$('#count').textContent=list.length+' canciones';$('#list-title').textContent=S.view==='favorites'?'Tus favoritos':S.search?'Resultados de búsqueda':'Tu biblioteca musical';$('#tracks').innerHTML=list.length?list.map((t,i)=>'<tr data-track="'+t.id+'" class="'+(t.id===S.current?'playing':'')+'"><td>'+(t.id===S.current?ICON('note','icon icon--sm'):i+1)+'</td><td><div class="track"><div class="cover">'+coverContent(t)+'</div><div><div class="title">'+esc(t.title)+'</div><div class="artist">'+esc(t.artist)+'</div></div></div></td><td>'+esc(t.folder)+'</td><td>'+time(t.duration)+'</td><td><button class="mini" data-fav="'+t.id+'" aria-label="Favorito">'+ICON(S.favs.has(t.id)?'heart-filled':'heart')+'</button></td></tr>').join(''):'<tr><td colspan="5" class="empty">No hay canciones para mostrar.</td></tr>';$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===S.view));updatePlayer();renderQueue()}
 function syncLyricsTransport(){
  const play=$('#lyrics-play'),prev=$('#lyrics-prev'),nextButton=$('#lyrics-next');
  if(!play)return;
  const hasTrack=Boolean(current());
- play.textContent=audio.paused?'▶':'Ⅱ';
+ play.innerHTML=audio.paused?ICON('play'):ICON('pause');
  play.setAttribute('aria-label',audio.paused?'Reproducir':'Pausar');
  play.title=audio.paused?'Reproducir':'Pausar';
  if(prev)prev.disabled=!hasTrack;
  if(nextButton)nextButton.disabled=!hasTrack;
 }
-function updatePlayer(){let t=current();$('#now-cover').innerHTML=coverContent(t);syncLyricsTransport();$('#now-title').textContent=t?.title||'Elige una canción';$('#now-artist').textContent=t?.artist||'Tu música te espera';$('#play').textContent=audio.paused?'▶':'Ⅱ';$('#elapsed').textContent=time(audio.currentTime);$('#duration').textContent=time(audio.duration||t?.duration);$('#fav-current').textContent=t&&S.favs.has(t.id)?'♥':'♡';$('#shuffle').classList.toggle('on',S.shuffle);$('#repeat').classList.toggle('on',S.repeat>0);$('#repeat').textContent=S.repeat===2?'↻¹':'↻';updateFloatingState()}
+function updatePlayer(){let t=current();$('#now-cover').innerHTML=coverContent(t);syncLyricsTransport();$('#now-title').textContent=t?.title||'Elige una canción';$('#now-artist').textContent=t?.artist||'Tu música te espera';$('#play').innerHTML=audio.paused?ICON('play'):ICON('pause');$('#play').setAttribute('aria-label',audio.paused?'Reproducir':'Pausar');$('#play').title=audio.paused?'Reproducir':'Pausar';$('#elapsed').textContent=time(audio.currentTime);$('#duration').textContent=time(audio.duration||t?.duration);$('#fav-current').innerHTML=t&&S.favs.has(t.id)?ICON('heart-filled'):ICON('heart');$('#shuffle').classList.toggle('on',S.shuffle);$('#repeat').classList.toggle('on',S.repeat>0);$('#repeat').innerHTML=ICON('repeat')+(S.repeat===2?'<span class="repeat-one">1</span>':'');updateFloatingState()}
 function randomIndex(maxExclusive){
  if(!Number.isSafeInteger(maxExclusive)||maxExclusive<1)throw new RangeError('maxExclusive debe ser un entero positivo');
  const cryptoApi=globalThis.crypto;
@@ -1111,7 +1256,7 @@ function renderQueue(){
  list.append(fragment);
 }
 document.addEventListener('click',e=>{const row=e.target.closest('tr[data-track]');if(row&&!e.target.closest('button')){playTrack(row.dataset.track);return}let b=e.target.closest('button');if(!b)return;if(b.dataset.view){S.view=b.dataset.view;render();return}if(b.dataset.track){playTrack(b.dataset.track);return}if(b.dataset.fav){let id=b.dataset.fav;S.favs.has(id)?S.favs.delete(id):S.favs.add(id);try{localStorage.setItem('localify-favs',JSON.stringify([...S.favs]))}catch{}render();return}if(b.dataset.qplayid){playTrack(b.dataset.qplayid);return}if(b.dataset.close){if(b.dataset.close==='lyrics-drawer'){toggleLyricsDrawer(false);return}if(b.dataset.close==='queue-drawer'){setQueueDrawerOpen(false);return}const panel=$('#'+b.dataset.close);panel.hidden=true}});
-$('#sidebar-toggle').addEventListener('click',()=>{const layout=$('.layout');layout.classList.toggle('sidebar-collapsed');const collapsed=layout.classList.contains('sidebar-collapsed');$('#sidebar-toggle').setAttribute('aria-label',collapsed?'Expandir barra lateral':'Contraer barra lateral');$('#sidebar-toggle').title=collapsed?'Expandir barra lateral':'Contraer barra lateral';$('#sidebar-toggle').textContent=collapsed?'›':'‹'});['import-top','side-import'].forEach(id=>$('#'+id).addEventListener('click',()=>$('#files').click()));['hero-import','choose'].forEach(id=>$('#'+id).addEventListener('click',chooseFolder));$('#folder').addEventListener('change',async e=>{const selected=[...(e.target.files||[])];if(selected.length){const folderName=String(selected[0].webkitRelativePath||selected[0].name).split('/')[0];try{await importFiles(selected);try{await cacheFolderFiles(selected,folderName);await clearSavedFolderHandle();localStorage.setItem(LAST_FOLDER_NAME_KEY,folderName);setFolderStatus('Carpeta guardada para la próxima sesión · '+folderName)}catch(storageError){console.warn('La música se importó, pero no se pudo guardar la copia local:',storageError);setFolderStatus('Carpeta importada · '+folderName+' · no se pudo guardar una copia para la próxima sesión.')}}catch(err){console.error('No se pudo importar la carpeta:',err);setFolderStatus('No se pudo importar la carpeta seleccionada.')}}e.target.value=''});$('#files').addEventListener('change',e=>{const selected=e.target.files;if(selected&&selected.length)importFiles(selected);e.target.value=''});
+$('#sidebar-toggle').addEventListener('click',()=>{const layout=$('.layout');layout.classList.toggle('sidebar-collapsed');const collapsed=layout.classList.contains('sidebar-collapsed');$('#sidebar-toggle').setAttribute('aria-label',collapsed?'Expandir barra lateral':'Contraer barra lateral');$('#sidebar-toggle').title=collapsed?'Expandir barra lateral':'Contraer barra lateral';$('#sidebar-toggle').innerHTML=ICON('chevron')});['import-top','side-import'].forEach(id=>$('#'+id).addEventListener('click',()=>$('#files').click()));['hero-import','choose'].forEach(id=>$('#'+id).addEventListener('click',chooseFolder));$('#folder').addEventListener('change',async e=>{const selected=[...(e.target.files||[])];if(selected.length){const folderName=String(selected[0].webkitRelativePath||selected[0].name).split('/')[0];try{await importFiles(selected);try{await cacheFolderFiles(selected,folderName);await clearSavedFolderHandle();localStorage.setItem(LAST_FOLDER_NAME_KEY,folderName);setFolderStatus('Carpeta guardada para la próxima sesión · '+folderName)}catch(storageError){console.warn('La música se importó, pero no se pudo guardar la copia local:',storageError);setFolderStatus('Carpeta importada · '+folderName+' · no se pudo guardar una copia para la próxima sesión.')}}catch(err){console.error('No se pudo importar la carpeta:',err);setFolderStatus('No se pudo importar la carpeta seleccionada.')}}e.target.value=''});$('#files').addEventListener('change',e=>{const selected=e.target.files;if(selected&&selected.length)importFiles(selected);e.target.value=''});
 $('#search').addEventListener('input',e=>{S.search=e.target.value.trim();render()});$('#play').addEventListener('click',()=>{if(!current()){if(S.tracks[0])playTrack(S.tracks[0].id)}else if(audio.paused)audio.play().catch(()=>{});else audio.pause();updatePlayer()});
 $('#next').addEventListener('click',()=>next(true));$('#prev').addEventListener('click',()=>{if(audio.currentTime>3)audio.currentTime=0;else if(S.playOrder.length){let i=S.playOrder.indexOf(S.current);if(i<0)i=0;playTrack(S.playOrder[(i-1+S.playOrder.length)%S.playOrder.length])}});$('#shuffle').addEventListener('click',()=>{S.shuffle=!S.shuffle;rebuildShuffleQueue();updatePlayer();renderQueue();$('#shuffle').setAttribute('aria-pressed',String(S.shuffle));$('#shuffle').title=S.shuffle?'Aleatorio activado':'Aleatorio desactivado'});$('#repeat').addEventListener('click',()=>{S.repeat=(S.repeat+1)%3;updatePlayer()});$('#fav-current').addEventListener('click',()=>{if(current()){let id=S.current;S.favs.has(id)?S.favs.delete(id):S.favs.add(id);try{localStorage.setItem('localify-favs',JSON.stringify([...S.favs]))}catch{}render()}});
 $('#seek').addEventListener('input',e=>{if(audio.duration>0)audio.currentTime=audio.duration*Number(e.target.value)/1000});$('#volume').addEventListener('input',e=>{audio.volume=Number(e.target.value);$('#volume-toggle').setAttribute('aria-label','Volumen: '+Math.round(audio.volume*100)+'%')});$('#volume-toggle').addEventListener('click',()=>{const panel=$('.right'),open=panel.classList.toggle('volume-open');$('#volume-toggle').setAttribute('aria-expanded',String(open));if(open)$('#volume').focus()});audio.volume=.8;function refreshPlaybackClock(){const t=current();if(t&&Number.isFinite(audio.duration)&&audio.duration>0&&t.duration!==audio.duration){t.duration=audio.duration;render()}if(Number.isFinite(audio.duration)&&audio.duration>0)$('#seek').value=Math.max(0,Math.min(1000,Math.round(audio.currentTime/audio.duration*1000)));updatePlayer();syncLyrics();syncLyricsTransport();savePlaybackState()}audio.addEventListener('loadedmetadata',refreshPlaybackClock);audio.addEventListener('durationchange',refreshPlaybackClock);audio.addEventListener('timeupdate',refreshPlaybackClock);audio.addEventListener('seeked',refreshPlaybackClock);audio.addEventListener('playing',refreshPlaybackClock);audio.addEventListener('play',refreshPlaybackClock);audio.addEventListener('pause',refreshPlaybackClock);audio.addEventListener('pause',()=>savePlaybackState(true));audio.addEventListener('ended',()=>next(false));let ffmpegInstance=null,ffmpegPromise=null;
@@ -1178,7 +1323,7 @@ function updateFloatingState(){
  $('#float-cover').innerHTML=coverContent(t);
  $('#float-title').textContent=t?.title||'Elige una canción';
  $('#float-artist').textContent=t?.artist||'Tu música te espera';
- $('#float-play').textContent=audio.paused?'▶':'Ⅱ';
+ $('#float-play').innerHTML=audio.paused?ICON('play'):ICON('pause');
  $('#float-elapsed').textContent=time(audio.currentTime);
  $('#float-duration').textContent=time(audio.duration||t?.duration);
  $('#float-seek').value=Number.isFinite(audio.duration)&&audio.duration>0?Math.max(0,Math.min(1000,Math.round(audio.currentTime/audio.duration*1000))):0;
@@ -1216,6 +1361,7 @@ function syncFloatingPiP(){
   const source=$(sourceId),target=d.querySelector(targetId);if(!source||!target)continue;
   if(sourceId==='#float-cover'){if(target.innerHTML!==source.innerHTML)target.innerHTML=source.innerHTML}
   else if(sourceId==='#float-lyrics'){if(target.innerHTML!==source.innerHTML){const previous=target.scrollTop;target.innerHTML=source.innerHTML;target.scrollTop=previous}}
+  else if(sourceId==='#float-play'){if(target.innerHTML!==source.innerHTML)target.innerHTML=source.innerHTML}
   else if(sourceId==='#float-seek')target.value=source.value;
   else target.textContent=source.textContent;
  }
@@ -1233,6 +1379,7 @@ async function openFloatingPiP(){
   const w=await window.documentPictureInPicture.requestWindow({width:420,height:560});
   floatingPiPWindow=w;
   const d=w.document;d.title='Localify · reproductor';
+  const sprite=document.querySelector('.icon-sprite');if(sprite)d.body.append(sprite.cloneNode(true));
   d.documentElement.style.colorScheme='dark';
   document.querySelectorAll('style,link[rel="stylesheet"]').forEach(node=>d.head.append(node.cloneNode(true)));
   const extra=d.createElement('style');
@@ -1381,5 +1528,17 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
       .catch(error => console.warn("Localify: no se pudo activar el modo sin conexión", error));
   });
 }
+</script>
+<script>
+// Estado visual de reproducción: el vinilo y la onda solo se mueven cuando suena algo.
+(() => {
+  const audio = document.getElementById('audio');
+  if (!audio) return;
+  const sync = () => document.body.classList.toggle('is-playing', !audio.paused && !audio.ended);
+  audio.addEventListener('play', sync);
+  audio.addEventListener('pause', sync);
+  audio.addEventListener('ended', sync);
+  sync();
+})();
 </script>
 </body></html>
